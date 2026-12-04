@@ -1,0 +1,21 @@
+.menu-header
+{
+	background-color: #9764BD;
+}
+
+.menu-body
+{
+	background-color: #DFD3C3;
+}
+
+.halo-preview
+{
+	max-width: 400px;
+}
+
+.halo-preview .card-img-top
+{
+	aspect-ratio: 3 / 2;
+	object-position: top;
+	object-fit: cover;
+}
