@@ -17,10 +17,20 @@
 <section class="container-fluid rounded-4 overflow-hidden mb-3 p-0 shadow">
 	<img class="img-fluid" src="IMAGES/christmas-feature.jpg" alt="Christmas Featured">
 </section>
+<section class="mb-2">
+	<div class="d-flex flex-wrap gap-2" id="filter-buttons">
+	<button type="button" class="btn btn-primary active" data-filter="all">All Flavors</button>
+	<button type="button" class="btn btn-outline-primary" data-filter="Vegetarian">Vegetarian</button>
+	<button type="button" class="btn btn-outline-primary" data-filter="Gluten-Free">Gluten-Free</button>
+	<button type="button" class="btn btn-outline-primary" data-filter="Soy-Free">Soy-Free</button>
+	<button type="button" class="btn btn-outline-primary" data-filter="Egg-Free">Egg-Free</button>
+	<button type="button" class="btn btn-outline-primary" data-filter="Coconut-Free">Coconut-Free</button>
+	</div>
+</section>
 <section class="mb-4">
 <h1 class="mb-3">Seasonal Flavors</h1>
 <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3 g-md-3">
-	<div class="col">
+	<div class="col filterable" data-tags="Vegetarian Egg-Free Coconut-Free">
 		<div class="card mx-auto halo-preview shadow-sm">
 			<img class="card-img-top" src="IMAGES/apple-pie-halo.jpg" alt="Apple Pie Halo-Halo">
 			<div class="card-body">
@@ -39,7 +49,7 @@
 		</div>
 	</div>
 
-	<div class="col">
+	<div class="col filterable" data-tags="Vegetarian Soy-Free Egg-Free Coconut-Free">
 		<div class="card mx-auto halo-preview shadow-sm">
 			<img class="card-img-top" src="IMAGES/mango-graham-halo.jpg" alt="Mango Graham Halo-Halo">
 			<div class="card-body">
@@ -58,7 +68,7 @@
 		</div>
 	</div>
 
-	<div class="col">
+	<div class="col filterable" data-tags="Gluten-Free Soy-Free">
 		<div class="card mx-auto halo-preview shadow-sm">
 			<img class="card-img-top" src="IMAGES/bibingka-halo.jpg" alt="Bibingka Halo-Halo">
 			<div class="card-body">
@@ -77,7 +87,7 @@
 		</div>
 	</div>
 
-	<div class="col">
+	<div class="col filterable" data-tags="Vegetarian Gluten-Free Egg-Free Coconut-Free">
 		<div class="card mx-auto halo-preview shadow-sm">
 			<img class="card-img-top" src="IMAGES/peppermint-halo.jpg" alt="Pepermint Halo-Halo">
 			<div class="card-body">
@@ -102,7 +112,7 @@
 <section class="mb-4">
 <h1 class="mb-3">Signature Flavors</h1>
 <div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-3 g-md-3">
-	<div class="col">
+	<div class="col filterable" data-tags="Vegetarian Soy-Free">
 		<div class="card mx-auto halo-preview shadow-sm">
 			<img class="card-img-top" src="IMAGES/classic-halo.jpg" alt="Classic Halo-Halo">
 			<div class="card-body">
@@ -121,7 +131,7 @@
 		</div>
 	</div>
 
-	<div class="col">
+	<div class="col filterable" data-tags="Vegetarian Coconut-Free">
 		<div class="card mx-auto halo-preview shadow-sm">
 			<img class="card-img-top" src="IMAGES/chocolate-halo.jpg" alt="Chocolate Halo-Halo">
 			<div class="card-body">
@@ -140,7 +150,7 @@
 		</div>
 	</div>
 
-	<div class="col">
+	<div class="col filterable" data-tags="Vegetarian Soy-Free Egg-Free Coconut-Free">
 		<div class="card mx-auto halo-preview shadow-sm">
 			<img class="card-img-top" src="IMAGES/melon-halo.jpg" alt="Melon Halo-Halo">
 			<div class="card-body">
@@ -159,7 +169,7 @@
 		</div>
 	</div>
 
-	<div class="col">
+	<div class="col filterable" data-tags="Vegetarian Gluten-Free Soy-Free Egg-Free Coconut-Free">
 		<div class="card mx-auto halo-preview shadow-sm">
 			<img class="card-img-top" src="IMAGES/strawberry-halo.jpg" alt="Strawberry Halo-Halo">
 			<div class="card-body">
@@ -182,5 +192,58 @@
 </section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+	const allButton = document.querySelector('#filter-buttons [data-filter="all"]');
+	const tagButtons = document.querySelectorAll('#filter-buttons button:not([data-filter="all"])');
+	const cards = document.querySelectorAll('.filterable');
+	const sections = document.querySelectorAll('main > section');
+
+	const activeFilters = new Set();
+
+	function setButtonActive(btn, isActive) {
+		btn.classList.toggle('btn-primary', isActive);
+		btn.classList.toggle('active', isActive);
+		btn.classList.toggle('btn-outline-primary', !isActive);
+	}
+
+	function applyFilters() {
+		setButtonActive(allButton, activeFilters.size === 0);
+
+		cards.forEach(card => {
+			const cardTags = card.getAttribute('data-tags').split(' ');
+			const matchesAll = [...activeFilters].every(filter => cardTags.includes(filter));
+			card.classList.toggle('d-none', !matchesAll);
+		});
+
+		sections.forEach(section => {
+			const sectionCards = section.querySelectorAll('.filterable');
+			if (sectionCards.length > 0) {
+				const hasVisibleCard = [...sectionCards].some(card => !card.classList.contains('d-none'));
+				section.classList.toggle('d-none', !hasVisibleCard);
+			}
+		});
+	}
+
+	allButton.addEventListener('click', () => {
+		activeFilters.clear();
+		tagButtons.forEach(btn => setButtonActive(btn, false));
+		applyFilters();
+	});
+
+	tagButtons.forEach(button => {
+		button.addEventListener('click', () => {
+			const filter = button.getAttribute('data-filter');
+
+			if (activeFilters.has(filter)) {
+				activeFilters.delete(filter);
+				setButtonActive(button, false);
+			} else {
+				activeFilters.add(filter);
+				setButtonActive(button, true);
+			}
+			applyFilters();
+		});
+	});
+</script>
 </body>
 </html>
